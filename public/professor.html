@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raiz Offline · Professor</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header><a class="logo" href="/">🌱 Raiz Offline · Professor</a></header>
+<main><h2>Progresso da turma</h2>
+<form id="f"><label>Código da turma<input id="t" required placeholder="6A-ESCOLA"></label><button class="btn">Ver turma</button></form>
+<div id="r"></div>
+<p class="muted">Os dados aparecem conforme os alunos sincronizam (pode ser 1 vez por semana).</p></main>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+f.onsubmit=async e=>{e.preventDefault();
+ const l=await (await fetch('/api/ranking?turma='+encodeURIComponent(t.value.trim().toUpperCase()))).json();
+ r.innerHTML=l.length?'<table style="width:100%;border-collapse:collapse"><tr><th align=left>Aluno</th><th>Quizzes</th><th>Acertos</th><th>Pts</th><th>Última sync</th></tr>'+
+ l.map(a=>`<tr><td>${esc(a.nome)}</td><td align=center>${a.quizzes}</td><td align=center>${Math.round(100*a.acertos/a.total)}%</td><td align=center>${a.pontos}</td><td>${new Date(a.ultimo).toLocaleDateString('pt-BR')}</td></tr>`).join('')+'</table>':'<p>Nenhum dado ainda para esta turma.</p>'};
+</script></body></html>
