@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Sintaxe de todos os JavaScript
+        run: |
+          for f in server.js public/sw.js public/js/*.js test/*.js; do
+            node --check "$f"
+          done
+      - name: Testes (API, regras, conteúdo, subpath)
+        run: npm test
+      - name: Smoke do servidor
+        run: |
+          PORT=3210 RAIZ_DADOS=/tmp/dados-ci.json node server.js &
+          sleep 1
+          curl -sf http://localhost:3210/ | grep -q "Raiz Offline"
+          curl -sf "http://localhost:3210/api/ranking?turma=6A" | grep -q "^\[\]$"
+          curl -sf http://localhost:3210/data/modulos.json | grep -q "portugues-6"
