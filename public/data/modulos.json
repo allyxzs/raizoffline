@@ -1,9 +1,1 @@
-[
-  {
-    "id": "matematica-6",
-    "titulo": "Matemática Básica — 6º ano",
-    "descricao": "Números, frações, decimais, porcentagem e geometria. 10 quizzes e 3 leituras com flashcards.",
-    "arquivo": "matematica-6.json",
-    "tamanhoKB": 4
-  }
-]
+[{"arquivo":"matematica-6.json","descricao":"Números, frações, decimais, porcentagem e geometria. 10 quizzes e 3 leituras com flashcards.","id":"matematica-6","tamanhoKB":4,"titulo":"Matemática Básica — 6º ano"},{"arquivo":"portugues-6.json","descricao":"Classes de palavras, pontuação, sinônimos, ortografia e interpretação. 8 quizzes e 3 leituras com flashcards.","id":"portugues-6","tamanhoKB":5,"titulo":"Português — 6º ano"}]

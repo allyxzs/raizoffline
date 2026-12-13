@@ -1,15 +1,29 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raiz Offline · Professor</title><link rel="stylesheet" href="css/style.css"></head>
-<body><header><a class="logo" href="/">🌱 Raiz Offline · Professor</a></header>
+<meta name="theme-color" content="#2f6b3a">
+<title>Raiz Offline · Professor</title><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css"></head>
+<body><header><a class="logo" href="./">🌱 Raiz Offline · Professor</a></header>
 <main><h2>Progresso da turma</h2>
 <form id="f"><label>Código da turma<input id="t" required placeholder="6A-ESCOLA"></label><button class="btn">Ver turma</button></form>
 <div id="r"></div>
 <p class="muted">Os dados aparecem conforme os alunos sincronizam (pode ser 1 vez por semana).</p></main>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=a=>a.total?Math.round(100*a.acertos/a.total)+'%':'—';
 f.onsubmit=async e=>{e.preventDefault();
- const l=await (await fetch('/api/ranking?turma='+encodeURIComponent(t.value.trim().toUpperCase()))).json();
- r.innerHTML=l.length?'<table style="width:100%;border-collapse:collapse"><tr><th align=left>Aluno</th><th>Quizzes</th><th>Acertos</th><th>Pts</th><th>Última sync</th></tr>'+
- l.map(a=>`<tr><td>${esc(a.nome)}</td><td align=center>${a.quizzes}</td><td align=center>${Math.round(100*a.acertos/a.total)}%</td><td align=center>${a.pontos}</td><td>${new Date(a.ultimo).toLocaleDateString('pt-BR')}</td></tr>`).join('')+'</table>':'<p>Nenhum dado ainda para esta turma.</p>'};
+ const turma=t.value.trim().toUpperCase();
+ if(!turma){r.innerHTML='<p>Digite o código da turma.</p>';return}
+ r.innerHTML='<p class="muted">Buscando…</p>';
+ try{
+  const resp=await fetch('api/ranking?turma='+encodeURIComponent(turma));
+  if(!resp.ok)throw new Error(resp.status);
+  const l=await resp.json();
+  if(!Array.isArray(l)||!l.length){r.innerHTML='<p>Nenhum dado ainda para esta turma. Confira o código e se os alunos já sincronizaram.</p>';return}
+  const quizzes=l.reduce((s,a)=>s+a.quizzes,0),media=Math.round(l.reduce((s,a)=>s+(a.total?a.acertos/a.total:0),0)/l.length*100);
+  r.innerHTML=`<p class="muted">${l.length} aluno(s) · ${quizzes} quiz(zes) sincronizados · média de acertos ${media}%</p>`+
+  '<table style="width:100%;border-collapse:collapse"><tr><th align=left>Aluno</th><th>Quizzes</th><th>Acertos</th><th>Pts</th><th>Última sync</th></tr>'+
+  l.map(a=>`<tr><td>${esc(a.nome)}</td><td align=center>${a.quizzes}</td><td align=center>${pct(a)}</td><td align=center>${a.pontos}</td><td>${new Date(a.ultimo).toLocaleDateString('pt-BR')}</td></tr>`).join('')+'</table>';
+ }catch{
+  r.innerHTML='<p>Não deu para buscar os dados. Esta página precisa do servidor do Raiz Offline (a vitrine pública não tem sincronização).</p>';
+ }};
 </script></body></html>

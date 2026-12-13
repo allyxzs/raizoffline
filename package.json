@@ -1,7 +1,1 @@
-{
-  "name": "raiz-offline",
-  "version": "0.1.0",
-  "description": "Educação que se planta mesmo sem internet. PWA de estudo 100% offline.",
-  "scripts": { "start": "node server.js" },
-  "license": "MIT"
-}
+{"description":"Educação que se planta mesmo sem internet. PWA de estudo 100% offline.","engines":{"node":">=18"},"license":"MIT","name":"raiz-offline","scripts":{"start":"node server.js","test":"node --test"},"type":"module","version":"1.0.0"}
